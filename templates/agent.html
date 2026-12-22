@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block contenu %}<h2>Consulter les notes d’un étudiant</h2>
+<p>{{ user.get_role_display }}</p>
+<form method="post">{% csrf_token %}
+<p><label>Étudiant <select name="etudiant">{% for e in etudiants %}<option value="{{ e.id }}">{{ e.first_name }}</option>{% endfor %}</select></label></p>
+<p><label>Finalité <input name="finalite" required maxlength="200" size="35"></label></p>
+<button>Consulter</button></form>
+{% if erreur %}<p class="refus">{{ erreur }}</p>{% endif %}
+{% if consulte %}{% if ok %}<h3 class="ok">Accès autorisé : {{ consulte.first_name }}</h3>
+<table><tr><th>Cours</th><th>Note</th></tr>{% for n in notes %}<tr><td>{{ n.cours }}</td><td>{{ n.note }}</td></tr>{% endfor %}</table>
+{% else %}<p class="refus">Accès refusé : votre rôle ne permet pas de lire les notes. La tentative est journalisée.</p>{% endif %}{% endif %}
+<form method="post" action="/verifier/">{% csrf_token %}<p><button>Vérifier l’intégrité</button></p></form>{% endblock %}

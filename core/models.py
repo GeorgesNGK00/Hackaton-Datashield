@@ -1,0 +1,53 @@
+import hashlib, json
+from django.contrib.auth.models import AbstractUser
+from django.db import models, transaction
+from django.utils import timezone
+
+
+class Utilisateur(AbstractUser):
+    class Role(models.TextChoices):
+        ETUDIANT = "etudiant", "Étudiant"
+        SCOLARITE = "scolarite", "Agent de scolarité"
+        MEDICAL = "medical", "Agent médical"
+    role = models.CharField(max_length=20, choices=Role.choices)
+
+
+class Note(models.Model):
+    etudiant = models.ForeignKey(Utilisateur, on_delete=models.CASCADE)
+    cours = models.CharField(max_length=100)
+    note = models.DecimalField(max_digits=4, decimal_places=2)
+
+
+class JournalAcces(models.Model):
+    agent = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
+    etudiant = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
+    categorie = models.CharField(max_length=30)
+    finalite = models.CharField(max_length=200)
+    autorise = models.BooleanField()
+    date = models.DateTimeField()
+    precedente = models.CharField(max_length=64)
+    empreinte = models.CharField(max_length=64)
+
+    def calculer(self):
+        donnees = [self.agent_id, self.etudiant_id, self.categorie, self.finalite,
+                   self.autorise, self.date.isoformat(), self.precedente]
+        return hashlib.sha256(json.dumps(donnees).encode()).hexdigest()
+
+    @classmethod
+    @transaction.atomic
+    def ajouter(cls, **champs):
+        dernier = cls.objects.order_by("-id").first()
+        ligne = cls(date=timezone.now(),
+                    precedente=dernier.empreinte if dernier else "0" * 64, **champs)
+        ligne.empreinte = ligne.calculer()
+        ligne.save()
+        return ligne
+
+    @classmethod
+    def premiere_anomalie(cls):
+        attendue = "0" * 64
+        for ligne in cls.objects.order_by("id"):
+            if ligne.precedente != attendue or ligne.empreinte != ligne.calculer():
+                return ligne.id
+            attendue = ligne.empreinte
+        return None

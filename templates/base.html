@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registre des accès</title>
+<style>
+body{font:17px/1.5 Georgia,serif;max-width:44rem;margin:auto;padding:1rem;color:#182430;background:#f7f9fb}
+header{display:flex;justify-content:space-between;border-bottom:3px double #1d4e89;align-items:center}
+input,select,button{font:inherit;padding:.4rem;margin:.2rem 0}
+button{background:#1d4e89;color:#fff;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccd5de;padding:.4rem;text-align:left}
+.refus{background:#fde4e4;color:#9b111e}.ok{color:#17663a}
+</style>
+<header><h1>Registre des accès</h1>
+{% if user.is_authenticated %}<form method="post" action="/deconnexion/">{% csrf_token %}
+{{ user.first_name }} <button>Se déconnecter</button></form>{% endif %}</header>
+{% block contenu %}{% endblock %}

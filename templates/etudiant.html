@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block contenu %}<h2>Qui a consulté mes données ?</h2>
+<table><tr><th>Date</th><th>Agent</th><th>Donnée</th><th>Finalité</th><th>Résultat</th></tr>
+{% for l in historique %}<tr{% if not l.autorise %} class="refus"{% endif %}><td>{{ l.date|date:"d/m/Y H:i" }}</td>
+<td>{{ l.agent.first_name }} ({{ l.agent.get_role_display }})</td><td>{{ l.categorie }}</td><td>{{ l.finalite }}</td>
+<td>{% if l.autorise %}Autorisé{% else %}Refusé{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Aucun accès pour le moment.</td></tr>{% endfor %}</table>
+<form method="post" action="/verifier/">{% csrf_token %}<p><button>Vérifier l’intégrité</button></p></form>{% endblock %}

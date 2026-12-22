@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block contenu %}
+{% if anomalie %}<p class="refus">Journal altéré : anomalie à la ligne {{ anomalie }}.</p>
+{% else %}<p class="ok">Journal intègre : aucune modification détectée.</p>{% endif %}
+<p><a href="/">Retour</a></p>{% endblock %}

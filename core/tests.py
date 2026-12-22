@@ -121,3 +121,27 @@ class Scenarios(TestCase):
     def test_EF_C5_mauvaise_kek(self):
         with self.settings(KEK=bytes(32)), self.assertRaises(InvalidTag):
             DossierMedical.objects.get().lire()
+
+    def test_EF_E4_acces_sensible(self):
+        self.urgence()
+        self.assertTrue(Notification.objects.filter(
+            destinataire=self.etudiant, message__startswith="Donnée sensible").exists())
+
+    def test_EF_E4_refus_repetes(self):
+        refus = Notification.objects.filter(destinataire=self.etudiant,
+                                            message__startswith="Tentatives")
+        for attendu in (0, 0, 1, 1):
+            self.urgence("scolarite")
+            self.assertEqual(refus.count(), attendu)
+
+    def test_EF_E6_filtres(self):
+        self.urgence()
+        self.login("etudiant")
+        def lignes(q):
+            return len(self.client.get("/?" + q).context["historique"])
+        self.assertEqual(lignes(""), 1)
+        self.assertEqual(lignes("categorie=medical&service=medical"), 1)
+        self.assertEqual(lignes("categorie=notes"), 0)
+        self.assertEqual(lignes("service=scolarite"), 0)
+        self.assertEqual(lignes("au=2000-01-01"), 0)
+        self.assertEqual(lignes("du=2026-02-31"), 1)

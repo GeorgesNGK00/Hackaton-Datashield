@@ -11,6 +11,8 @@ Format du journal inchangé. Pour EF-B5, le motif saisi est dans le champ `final
 
 5. EF-C1, C2, C5 (sans rotation) : dossier médical fictif chiffré en AES-256-GCM par enveloppe, KEK hors base (`DATASHIELD_KEK` ou `kek.cle`). 14 tests réussis.
 
+6. EF-E4 (accès d’urgence, consultation médicale, 3 refus en 10 minutes) et EF-E6 (filtres période, catégorie, service). Notifications dans l’application seulement. 17 tests réussis.
+
 ## Écart d’architecture à assumer
 Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django et SQLite, en un seul bloc : pas de passerelle ni d’UniSys séparé. À dire au jury, ou à faire évoluer par décision de l’équipe.
 
@@ -18,13 +20,13 @@ Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django
 | Élément | État |
 |---|---|
 | Scénarios 1 et 2 | Couverts (sans filtrage par champ ni appel à UniSys) |
-| Scénario 3 | Partiel : pas de filtres ni de notifications |
+| Scénario 3 | Filtres et notifications faits et testés |
 | Scénario 4 | Couvert (délai de 5 s non mesuré) |
 | Scénario 5 | Manque : cloisonnement, HMAC des requêtes, nonce |
 | Authentification | Partiel : connexion Django ; ni JWT, ni verrouillage, ni inscription |
 | Chiffrement AES-256-GCM (EF-C) | Partiel : dossier médical chiffré (C1, C2, C5 sans rotation) |
 | Accès d’urgence (EF-B5) | Fait et testé (notifications dans l’application seulement) |
-| Notifications (EF-E4) | Partiel : accès d’urgence seulement |
+| Notifications (EF-E4) | Fait et testé (dans l’application) |
 | Infos personnelles (EF-E1) | Manque |
 | Administration (EF-F1, F2, F5), traitement des alertes | Manque |
 | Journalisation des actions d’administration et des révocations (EF-D4) | Manque |

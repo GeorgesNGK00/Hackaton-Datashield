@@ -1,4 +1,5 @@
 import hashlib, hmac, json
+from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import connection, models, transaction
@@ -59,6 +60,7 @@ class JournalAcces(models.Model):
         ligne = cls(date=timezone.now(),
                     precedente=dernier.empreinte if dernier else "0" * 64, **champs)
         ligne.empreinte = ligne.calculer()
+        Notification.pour_journal(ligne)
         ligne.save()
         return ligne
 
@@ -116,3 +118,23 @@ class Notification(models.Model):
     destinataire = models.ForeignKey(Utilisateur, on_delete=models.PROTECT)
     message = models.CharField(max_length=300)
     date = models.DateTimeField(auto_now_add=True)
+
+    SENSIBLES = ("medical",)
+
+    @classmethod
+    def pour_journal(cls, ligne):
+        """EF-E4 : accès à une catégorie sensible, refus répétés."""
+        agent, qui = ligne.agent, ligne.etudiant
+        if ligne.autorise:
+            if ligne.categorie in cls.SENSIBLES:
+                cls.objects.create(destinataire=qui, message=(
+                    f"Donnée sensible ({ligne.categorie}) consultée par {agent.first_name}."))
+            return
+        depuis = ligne.date - timedelta(minutes=10)
+        # +1 : la ligne en cours n'est pas encore enregistrée.
+        refus = 1 + JournalAcces.objects.filter(
+            agent=agent, etudiant=qui, autorise=False, date__gte=depuis).count()
+        message = f"Tentatives d’accès refusées à répétition par {agent.first_name} ({agent.username})."
+        if refus >= 3 and not cls.objects.filter(
+                destinataire=qui, message=message, date__gte=depuis).exists():
+            cls.objects.create(destinataire=qui, message=message)

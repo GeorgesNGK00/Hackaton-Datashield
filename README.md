@@ -8,3 +8,4 @@ Après mise à jour : supprimer l’ancienne `db.sqlite3`, puis `migrate` et `de
 Accès d’urgence : compte `medical`, formulaire en bas de page. Les clés `journal.cle` et `django.cle` sont créées au lancement et restent hors de Git.
 Chiffrement : faire `pip install -r requirements.txt`. La clé maîtresse vient de `DATASHIELD_KEK` (64 caractères hexadécimaux) ; sinon `kek.cle` est créé localement. Perdre cette clé rend les dossiers illisibles.
 L’étudiant reçoit les notifications dans l’application et peut filtrer son historique.
+Après 5 mots de passe faux, le compte est bloqué 15 minutes (`python manage.py shell -c "from core.models import Utilisateur as U; U.objects.update(echecs=0, bloque_jusqua=None)"` pour débloquer).

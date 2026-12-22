@@ -1,6 +1,7 @@
 from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.shortcuts import get_object_or_404, redirect, render
@@ -86,6 +87,11 @@ def signaler(agent):
 @require_POST
 def revoquer(request, pk):
     c = get_object_or_404(Consentement, pk=pk, etudiant=request.user)
-    c.actif = False
-    c.save()
+    with transaction.atomic():
+        # Une seule ligne de journal, même si le formulaire est envoyé deux fois.
+        if Consentement.objects.filter(pk=c.pk, actif=True).update(actif=False):
+            JournalAcces.ajouter(agent=request.user, etudiant=request.user,
+                                 categorie="consentement",
+                                 finalite=f"REVOCATION : {c.finalite}", autorise=True,
+                                 motif="", ip=request.META.get("REMOTE_ADDR", ""))
     return redirect("/")

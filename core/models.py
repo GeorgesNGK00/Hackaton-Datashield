@@ -15,6 +15,8 @@ class Utilisateur(AbstractUser):
         ADMINISTRATIF = "administratif", "Personnel administratif"
         SECURITE = "securite", "Responsable sécurité"
     role = models.CharField(max_length=20, choices=Role.choices)
+    echecs = models.PositiveSmallIntegerField(default=0)
+    bloque_jusqua = models.DateTimeField(null=True, blank=True)
 
 
 class Note(models.Model):

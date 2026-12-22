@@ -13,6 +13,8 @@ Format du journal inchangé. Pour EF-B5, le motif saisi est dans le champ `final
 
 6. EF-E4 (accès d’urgence, consultation médicale, 3 refus en 10 minutes) et EF-E6 (filtres période, catégorie, service). Notifications dans l’application seulement. 17 tests réussis.
 
+7. EF-A2 (Argon2id, verrouillage 15 minutes après 5 échecs) et journalisation des révocations de consentement. 20 tests réussis. EF-D4 reste partiel : pas encore d’actions d’administration (politique, rotation de clé) à journaliser. Le verrouillage permet à un tiers de bloquer un compte exprès.
+
 ## Écart d’architecture à assumer
 Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django et SQLite, en un seul bloc : pas de passerelle ni d’UniSys séparé. À dire au jury, ou à faire évoluer par décision de l’équipe.
 
@@ -23,7 +25,7 @@ Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django
 | Scénario 3 | Filtres et notifications faits et testés |
 | Scénario 4 | Couvert (délai de 5 s non mesuré) |
 | Scénario 5 | Manque : cloisonnement, HMAC des requêtes, nonce |
-| Authentification | Partiel : connexion Django ; ni JWT, ni verrouillage, ni inscription |
+| Authentification | Partiel : Argon2id et verrouillage faits ; ni JWT, ni inscription |
 | Chiffrement AES-256-GCM (EF-C) | Partiel : dossier médical chiffré (C1, C2, C5 sans rotation) |
 | Accès d’urgence (EF-B5) | Fait et testé (notifications dans l’application seulement) |
 | Notifications (EF-E4) | Fait et testé (dans l’application) |

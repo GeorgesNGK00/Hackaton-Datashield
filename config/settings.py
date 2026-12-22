@@ -34,6 +34,8 @@ TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates",
     "OPTIONS": {"context_processors": ["django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth"]}}]
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher",
+                    "django.contrib.auth.hashers.PBKDF2PasswordHasher"]
 AUTH_USER_MODEL = "core.Utilisateur"
 LOGIN_URL = "/connexion/"
 LOGIN_REDIRECT_URL = "/"

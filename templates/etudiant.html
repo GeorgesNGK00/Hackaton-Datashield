@@ -3,7 +3,7 @@
 <form method="get" action="/">
 <label>Du <input type="date" name="du" value="{{ filtres.du }}"></label>
 <label>Au <input type="date" name="au" value="{{ filtres.au }}"></label>
-<label>Catégorie <select name="categorie"><option value="">Toutes</option><option value="notes"{% if filtres.categorie == "notes" %} selected{% endif %}>Notes</option><option value="medical"{% if filtres.categorie == "medical" %} selected{% endif %}>Médical</option><option value="revue"{% if filtres.categorie == "revue" %} selected{% endif %}>Revue d’urgence</option></select></label>
+<label>Catégorie <select name="categorie"><option value="">Toutes</option><option value="notes"{% if filtres.categorie == "notes" %} selected{% endif %}>Notes</option><option value="medical"{% if filtres.categorie == "medical" %} selected{% endif %}>Médical</option><option value="revue"{% if filtres.categorie == "revue" %} selected{% endif %}>Revue d’urgence</option><option value="consentement"{% if filtres.categorie == "consentement" %} selected{% endif %}>Consentement</option></select></label>
 <label>Service <select name="service"><option value="">Tous</option>{% for code, nom in services %}<option value="{{ code }}"{% if filtres.service == code %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select></label>
 <button>Filtrer</button> <a href="/">Effacer</a></form>
 <table><tr><th>Date</th><th>Agent</th><th>Donnée</th><th>Finalité</th><th>Résultat</th></tr>

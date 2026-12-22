@@ -11,4 +11,5 @@ Avant : supprimer `db.sqlite3`, puis `migrate`, `demo`, `runserver`. Mot de pass
 Urgence (avant l’étape 7) : `medical` saisit un motif et ouvre le dossier ; `etudiant` voit la notification ; `securite` valide ou conteste.
 Chiffrement : `python manage.py shell -c "from core.models import DossierMedical as D; print(bytes(D.objects.get().donnees).hex())"` montre que la base ne contient que du chiffré.
 Notifications : après 3 tentatives refusées sur le même étudiant, il est averti. Il peut filtrer son historique par période, catégorie et service.
+Verrouillage : 5 mots de passe faux, puis le bon est refusé ; `securite` voit la notification. Une révocation apparaît dans l’historique de l’étudiant.
 8. Limites : voir `COMPTE_RENDU.md`.

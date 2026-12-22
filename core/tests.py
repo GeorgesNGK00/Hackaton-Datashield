@@ -145,3 +145,29 @@ class Scenarios(TestCase):
         self.assertEqual(lignes("service=scolarite"), 0)
         self.assertEqual(lignes("au=2000-01-01"), 0)
         self.assertEqual(lignes("du=2026-02-31"), 1)
+
+    def connecter(self, mdp):
+        self.client.logout()
+        self.client.post("/connexion/", {"username": "etudiant", "password": mdp})
+        return "_auth_user_id" in self.client.session
+
+    def test_EF_A2_verrouillage(self):
+        for _ in range(5):
+            self.assertFalse(self.connecter("faux"))
+        self.assertFalse(self.connecter("demo12345"))
+        self.assertTrue(Notification.objects.filter(message__contains="verrouillé").exists())
+        Utilisateur.objects.update(bloque_jusqua=timezone.now() - timedelta(seconds=1))
+        self.assertTrue(self.connecter("demo12345"))
+
+    def test_EF_A2_argon2id(self):
+        self.assertTrue(Utilisateur.objects.get(username="etudiant").password.startswith("argon2$argon2id"))
+
+    def test_EF_D4_revocation_journalisee(self):
+        self.login("etudiant")
+        url = f"/revoquer/{Consentement.objects.get().pk}/"
+        avant = JournalAcces.objects.count()
+        self.client.post(url)
+        self.client.post(url)
+        self.assertEqual(JournalAcces.objects.count(), avant + 1)
+        self.assertEqual(JournalAcces.objects.last().categorie, "consentement")
+        self.assertIsNone(JournalAcces.premiere_anomalie())

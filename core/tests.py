@@ -1,8 +1,10 @@
+from datetime import timedelta
 from io import StringIO
 from django.core.management import call_command
 from django.db import DatabaseError, transaction
 from django.test import TestCase
-from .models import Alerte, Consentement, JournalAcces, Utilisateur, forcer
+from django.utils import timezone
+from .models import AccesUrgence, Alerte, Consentement, JournalAcces, Notification, Utilisateur, forcer
 
 
 class Scenarios(TestCase):
@@ -58,3 +60,43 @@ class Scenarios(TestCase):
         self.assertEqual(self.client.post("/verifier/").status_code, 403)
         self.login("securite")
         self.assertContains(self.client.post("/verifier/"), "intègre")
+
+    def urgence(self, qui="medical", motif="Malaise grave en cours"):
+        self.login(qui)
+        return self.client.post("/urgence/", {"etudiant": self.etudiant.id,
+                                              "justification": motif}, follow=True)
+
+    def test_EF_B5_motif_duree_notification(self):
+        self.assertContains(self.urgence(), "Pénicilline")
+        a = AccesUrgence.objects.get()
+        self.assertAlmostEqual((a.expiration - a.debut).total_seconds(), 1800, delta=5)
+        self.assertEqual({n.destinataire.username for n in Notification.objects.all()},
+                         {"etudiant", "securite"})
+        self.assertIn("Malaise grave", JournalAcces.objects.last().finalite)
+        self.assertIsNone(JournalAcces.premiere_anomalie())
+
+    def test_EF_B5_expiration(self):
+        self.urgence()
+        AccesUrgence.objects.update(expiration=timezone.now() - timedelta(seconds=1))
+        r = self.client.get(f"/urgence/{AccesUrgence.objects.get().pk}/")
+        self.assertNotContains(r, "Pénicilline", status_code=403)
+        self.assertEqual(JournalAcces.objects.last().motif, "EMERGENCY_EXPIRED")
+
+    def test_EF_B5_refus(self):
+        self.assertEqual(self.urgence("scolarite").status_code, 403)
+        self.assertEqual(self.urgence(motif="   ").status_code, 400)
+        self.assertFalse(AccesUrgence.objects.exists())
+        self.assertFalse(Notification.objects.exists())
+        self.urgence()
+        url = f"/urgence/{AccesUrgence.objects.get().pk}/"
+        self.login("scolarite")
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_EF_B5_revue(self):
+        self.urgence()
+        url = f"/urgence/{AccesUrgence.objects.get().pk}/revue/"
+        self.assertEqual(self.client.post(url, {"avis": "valide"}).status_code, 403)
+        self.login("securite")
+        self.client.post(url, {"avis": "conteste"})
+        self.client.post(url, {"avis": "valide"})
+        self.assertEqual(AccesUrgence.objects.get().avis, "conteste")

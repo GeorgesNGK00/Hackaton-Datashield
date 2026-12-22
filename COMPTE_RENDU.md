@@ -5,6 +5,10 @@
 2. Signature HMAC du journal (clé `journal.cle`).
 3. Cette session, après lecture du cahier : finalités contrôlées (EF-B1), consentement révocable (EF-B4, scénario 4), motif et IP au journal, triggers d’ajout seul (EF-D2), alerte après 3 refus en 10 min, console sécurité, vérification réservée à ce rôle. 7 tests réussis (client de test Django ; affichage non vérifié en navigateur).
 
+4. EF-B5 : accès d’urgence médical (motif de 10 à 150 caractères, 30 minutes, notification de l’étudiant et de la sécurité, chaque lecture au journal, revue a posteriori). `.gitignore`, base et caches retirés de Git, clé Django sortie du code. 11 tests réussis ; affichage non vérifié en navigateur.
+
+Format du journal inchangé. Pour EF-B5, le motif saisi est dans le champ `finalite` (donc signé) et une autorisation porte le motif `EMERGENCY_ACCESS`.
+
 ## Écart d’architecture à assumer
 Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django et SQLite, en un seul bloc : pas de passerelle ni d’UniSys séparé. À dire au jury, ou à faire évoluer par décision de l’équipe.
 
@@ -17,10 +21,12 @@ Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django
 | Scénario 5 | Manque : cloisonnement, HMAC des requêtes, nonce |
 | Authentification | Partiel : connexion Django ; ni JWT, ni verrouillage, ni inscription |
 | Chiffrement AES-256-GCM, pseudonymes (EF-C) | Manque |
-| Accès d’urgence (EF-B5) | Manque |
-| Notifications (EF-E4), infos personnelles (EF-E1) | Manque |
+| Accès d’urgence (EF-B5) | Fait et testé (notifications dans l’application seulement) |
+| Notifications (EF-E4) | Partiel : accès d’urgence seulement |
+| Infos personnelles (EF-E1) | Manque |
 | Administration (EF-F1, F2, F5), traitement des alertes | Manque |
 | Journalisation des actions d’administration et des révocations (EF-D4) | Manque |
 
 ## Limites
 La suppression des dernières lignes par un administrateur de la base n’est pas détectée. Les triggers peuvent être retirés par lui. `DEBUG=True` et clé de démo : usage local uniquement.
+Le dossier médical fictif est en clair (voir EF-C). La table des accès d’urgence (dont l’avis de revue) n’est pas signée. Deux écritures simultanées au journal ne sont ni protégées explicitement ni testées. L’ancienne clé de démo Django reste dans l’historique Git.

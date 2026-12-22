@@ -1,4 +1,8 @@
-{% extends "base.html" %}{% block contenu %}<h2>Alertes</h2>
+{% extends "base.html" %}{% block contenu %}<h2>Notifications</h2>{% for n in notifications %}<p>{{ n.date|date:"d/m H:i" }} : {{ n.message }}</p>{% empty %}<p>Aucune notification.</p>{% endfor %}
+<h2>Accès d’urgence à revoir</h2>
+{% for a in urgences %}<form method="post" action="/urgence/{{ a.pk }}/revue/">{% csrf_token %}<p>{{ a.debut|date:"d/m H:i" }}, {{ a.agent.first_name }} sur {{ a.etudiant.first_name }} : {{ a.justification }}
+{% if a.avis %}(avis : {{ a.avis }}){% else %}<button name="avis" value="valide">Valider</button> <button name="avis" value="conteste">Contester</button>{% endif %}</p></form>{% empty %}<p>Aucun.</p>{% endfor %}
+<h2>Alertes</h2>
 {% for a in alertes %}<p class="refus">{{ a.date|date:"d/m H:i" }} : refus répétés par {{ a.agent.first_name }}</p>{% empty %}<p>Aucune alerte.</p>{% endfor %}
 <h2>Journal</h2><table><tr><th>Date</th><th>Agent</th><th>Étudiant</th><th>Finalité</th><th>Résultat</th></tr>
 {% for l in journal %}<tr{% if not l.autorise %} class="refus"{% endif %}><td>{{ l.date|date:"d/m H:i" }}</td><td>{{ l.agent.first_name }}</td><td>{{ l.etudiant.first_name }}</td><td>{{ l.finalite }}</td><td>{% if l.autorise %}Autorisé{% else %}{{ l.motif }}{% endif %}</td></tr>{% endfor %}</table>

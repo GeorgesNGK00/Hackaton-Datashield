@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block contenu %}
+{% if erreur %}<p class="refus">{{ erreur }}</p>{% else %}<h2>Dossier médical : {{ acces.etudiant.first_name }}</h2>
+<p>Accès d’urgence jusqu’à {{ acces.expiration|time:"H:i" }}.</p>
+{% if dossier %}<p>Groupe sanguin : {{ dossier.groupe_sanguin }}<br>Allergies : {{ dossier.allergies }}</p>{% else %}<p>Aucun dossier.</p>{% endif %}{% endif %}
+<p><a href="/">Retour</a></p>{% endblock %}

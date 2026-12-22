@@ -8,4 +8,5 @@ Avant : supprimer `db.sqlite3`, puis `migrate`, `demo`, `runserver`. Mot de pass
 5. `admin_intl` à nouveau : refus.
 6. `securite` : alerte, journal, Vérifier l’intégrité.
 7. Terminal : `python manage.py falsifier` (retire la protection, comme un administrateur), puis vérifier : anomalie.
+Urgence (avant l’étape 7) : `medical` saisit un motif et ouvre le dossier ; `etudiant` voit la notification ; `securite` valide ou conteste.
 8. Limites : voir `COMPTE_RENDU.md`.

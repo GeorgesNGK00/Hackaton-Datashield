@@ -4,19 +4,23 @@ from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from .models import Alerte, Consentement, JournalAcces, Note, Utilisateur
+from .models import (AccesUrgence, Alerte, Consentement, JournalAcces, Note,
+                     Notification, Utilisateur)
 from .policy import FINALITES, decider
 
 
 @login_required
 def accueil(request):
     u = request.user
+    notifications = Notification.objects.filter(destinataire=u).order_by("-id")
     if u.role == "etudiant":
         historique = JournalAcces.objects.filter(etudiant=u).select_related("agent").order_by("-id")
         return render(request, "etudiant.html", {
-            "historique": historique, "consentements": Consentement.objects.filter(etudiant=u)})
+            "notifications": notifications, "historique": historique, "consentements": Consentement.objects.filter(etudiant=u)})
     if u.role == "securite":
         return render(request, "securite.html", {
+            "notifications": notifications,
+            "urgences": AccesUrgence.objects.select_related("agent", "etudiant").order_by("-id"),
             "journal": JournalAcces.objects.select_related("agent", "etudiant").order_by("-id")[:100],
             "alertes": Alerte.objects.select_related("agent").order_by("-id")})
 

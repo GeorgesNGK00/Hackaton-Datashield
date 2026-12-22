@@ -83,3 +83,25 @@ def forcer(pk, **champs):
         JournalAcces.objects.filter(pk=pk).update(**champs)
         for sql in TRIGGERS:
             c.execute(sql)
+
+
+class DossierMedical(models.Model):
+    """Données fictives, en clair tant que EF-C (chiffrement) n'est pas fait."""
+    etudiant = models.OneToOneField(Utilisateur, on_delete=models.PROTECT)
+    groupe_sanguin = models.CharField(max_length=3)
+    allergies = models.CharField(max_length=200)
+
+
+class AccesUrgence(models.Model):
+    agent = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
+    etudiant = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
+    justification = models.CharField(max_length=150)
+    debut = models.DateTimeField(default=timezone.now)
+    expiration = models.DateTimeField()
+    avis = models.CharField(max_length=10, blank=True, default="")
+
+
+class Notification(models.Model):
+    destinataire = models.ForeignKey(Utilisateur, on_delete=models.PROTECT)
+    message = models.CharField(max_length=300)
+    date = models.DateTimeField(auto_now_add=True)

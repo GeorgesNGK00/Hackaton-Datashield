@@ -1,12 +1,15 @@
 import secrets
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = "cle-de-demo-a-changer"
 # Clé du journal : hors de la base et hors de Git, créée au premier lancement.
 _cle = BASE_DIR / "journal.cle"
 if not _cle.exists():
     _cle.write_text(secrets.token_hex(32))
 JOURNAL_CLE = _cle.read_text().strip()
+_secret = BASE_DIR / "django.cle"
+if not _secret.exists():
+    _secret.write_text(secrets.token_hex(32))
+SECRET_KEY = _secret.read_text().strip()
 DEBUG = True  # démo locale uniquement
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes",

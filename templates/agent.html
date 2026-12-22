@@ -8,4 +8,10 @@
 {% if consulte %}{% if ok %}<h3 class="ok">Accès autorisé : {{ consulte.first_name }}</h3>
 <table><tr><th>Cours</th><th>Note</th></tr>{% for n in notes %}<tr><td>{{ n.cours }}</td><td>{{ n.note }}</td></tr>{% endfor %}</table>
 {% else %}<p class="refus">Accès refusé : aucune règle ou aucun consentement ne le permet. La tentative est journalisée.</p>{% endif %}{% endif %}
+{% if user.role == "medical" %}<h2>Accès d’urgence (30 minutes)</h2>
+<form method="post" action="/urgence/">{% csrf_token %}
+<p><label>Étudiant <select name="etudiant">{% for e in etudiants %}<option value="{{ e.id }}">{{ e.first_name }}</option>{% endfor %}</select></label></p>
+<p><label>Motif <input name="justification" required minlength="10" maxlength="150"></label></p>
+<p>L’étudiant et le responsable sécurité seront notifiés.</p>
+<button>Ouvrir le dossier médical</button></form>{% endif %}
 {% endblock %}

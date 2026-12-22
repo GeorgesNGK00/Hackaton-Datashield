@@ -1,4 +1,5 @@
-import hashlib, json
+import hashlib, hmac, json
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models, transaction
 from django.utils import timezone
@@ -31,7 +32,8 @@ class JournalAcces(models.Model):
     def calculer(self):
         donnees = [self.agent_id, self.etudiant_id, self.categorie, self.finalite,
                    self.autorise, self.date.isoformat(), self.precedente]
-        return hashlib.sha256(json.dumps(donnees).encode()).hexdigest()
+        return hmac.new(settings.JOURNAL_CLE.encode(), json.dumps(donnees).encode(),
+                        hashlib.sha256).hexdigest()
 
     @classmethod
     @transaction.atomic

@@ -33,3 +33,14 @@ class Scenarios(TestCase):
         self.assertIsNone(JournalAcces.premiere_anomalie())
         call_command("falsifier", stdout=__import__("io").StringIO())
         self.assertEqual(JournalAcces.premiere_anomalie(), JournalAcces.objects.order_by("id")[0].id)
+
+    def test_recalcul_sans_cle_detecte(self):
+        import hashlib, json
+        self.consulter("scolarite")
+        l = JournalAcces.objects.get()
+        donnees = [l.agent_id, l.etudiant_id, l.categorie, "Falsifié",
+                   l.autorise, l.date.isoformat(), l.precedente]
+        JournalAcces.objects.filter(pk=l.pk).update(
+            finalite="Falsifié",
+            empreinte=hashlib.sha256(json.dumps(donnees).encode()).hexdigest())
+        self.assertEqual(JournalAcces.premiere_anomalie(), l.pk)

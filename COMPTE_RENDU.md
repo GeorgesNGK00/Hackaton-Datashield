@@ -1,0 +1,26 @@
+# Compte rendu (22/12/2026)
+
+## Historique
+1. MVP Django : rôles, refus par défaut, journal chaîné, écrans agent et étudiant.
+2. Signature HMAC du journal (clé `journal.cle`).
+3. Cette session, après lecture du cahier : finalités contrôlées (EF-B1), consentement révocable (EF-B4, scénario 4), motif et IP au journal, triggers d’ajout seul (EF-D2), alerte après 3 refus en 10 min, console sécurité, vérification réservée à ce rôle. 7 tests réussis (client de test Django ; affichage non vérifié en navigateur).
+
+## Écart d’architecture à assumer
+Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django et SQLite, en un seul bloc : pas de passerelle ni d’UniSys séparé. À dire au jury, ou à faire évoluer par décision de l’équipe.
+
+## État par rapport au cahier
+| Élément | État |
+|---|---|
+| Scénarios 1 et 2 | Couverts (sans filtrage par champ ni appel à UniSys) |
+| Scénario 3 | Partiel : pas de filtres ni de notifications |
+| Scénario 4 | Couvert (délai de 5 s non mesuré) |
+| Scénario 5 | Manque : cloisonnement, HMAC des requêtes, nonce |
+| Authentification | Partiel : connexion Django ; ni JWT, ni verrouillage, ni inscription |
+| Chiffrement AES-256-GCM, pseudonymes (EF-C) | Manque |
+| Accès d’urgence (EF-B5) | Manque |
+| Notifications (EF-E4), infos personnelles (EF-E1) | Manque |
+| Administration (EF-F1, F2, F5), traitement des alertes | Manque |
+| Journalisation des actions d’administration et des révocations (EF-D4) | Manque |
+
+## Limites
+La suppression des dernières lignes par un administrateur de la base n’est pas détectée. Les triggers peuvent être retirés par lui. `DEBUG=True` et clé de démo : usage local uniquement.

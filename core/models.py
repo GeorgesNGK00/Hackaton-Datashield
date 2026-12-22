@@ -1,7 +1,7 @@
 import hashlib, hmac, json
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
-from django.db import models, transaction
+from django.db import connection, models, transaction
 from django.utils import timezone
 
 
@@ -10,6 +10,8 @@ class Utilisateur(AbstractUser):
         ETUDIANT = "etudiant", "Étudiant"
         SCOLARITE = "scolarite", "Agent de scolarité"
         MEDICAL = "medical", "Agent médical"
+        ADMINISTRATIF = "administratif", "Personnel administratif"
+        SECURITE = "securite", "Responsable sécurité"
     role = models.CharField(max_length=20, choices=Role.choices)
 
 
@@ -19,6 +21,17 @@ class Note(models.Model):
     note = models.DecimalField(max_digits=4, decimal_places=2)
 
 
+class Consentement(models.Model):
+    etudiant = models.ForeignKey(Utilisateur, on_delete=models.PROTECT)
+    finalite = models.CharField(max_length=40)
+    actif = models.BooleanField(default=True)
+
+
+class Alerte(models.Model):
+    agent = models.ForeignKey(Utilisateur, on_delete=models.PROTECT)
+    date = models.DateTimeField(auto_now_add=True)
+
+
 class JournalAcces(models.Model):
     agent = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
     etudiant = models.ForeignKey(Utilisateur, on_delete=models.PROTECT, related_name="+")
@@ -26,12 +39,15 @@ class JournalAcces(models.Model):
     finalite = models.CharField(max_length=200)
     autorise = models.BooleanField()
     date = models.DateTimeField()
+    motif = models.CharField(max_length=40, blank=True, default="")
+    ip = models.CharField(max_length=45, blank=True, default="")
     precedente = models.CharField(max_length=64)
     empreinte = models.CharField(max_length=64)
 
     def calculer(self):
         donnees = [self.agent_id, self.etudiant_id, self.categorie, self.finalite,
-                   self.autorise, self.date.isoformat(), self.precedente]
+                   self.autorise, self.date.isoformat(), self.precedente,
+                   self.motif, self.ip]
         return hmac.new(settings.JOURNAL_CLE.encode(), json.dumps(donnees).encode(),
                         hashlib.sha256).hexdigest()
 
@@ -53,3 +69,17 @@ class JournalAcces(models.Model):
                 return ligne.id
             attendue = ligne.empreinte
         return None
+
+
+TRIGGERS = [f"CREATE TRIGGER IF NOT EXISTS journal_no_{a} BEFORE {a} ON core_journalacces "
+            "BEGIN SELECT RAISE(ABORT, 'journal en ajout seul'); END" for a in ("update", "delete")]
+
+
+def forcer(pk, **champs):
+    """Démo et tests seulement : simule un administrateur qui retire la protection."""
+    with transaction.atomic(), connection.cursor() as c:
+        for a in ("update", "delete"):
+            c.execute(f"DROP TRIGGER IF EXISTS journal_no_{a}")
+        JournalAcces.objects.filter(pk=pk).update(**champs)
+        for sql in TRIGGERS:
+            c.execute(sql)

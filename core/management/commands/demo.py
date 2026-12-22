@@ -1,5 +1,5 @@
 from django.core.management.base import BaseCommand
-from core.models import Note, Utilisateur
+from core.models import Consentement, Note, Utilisateur
 
 MDP = "demo12345"
 
@@ -9,7 +9,9 @@ class Command(BaseCommand):
         comptes = {}
         for nom, prenom, role in [("etudiant", "Awa", "etudiant"),
                                   ("scolarite", "Paul", "scolarite"),
-                                  ("medical", "Marie", "medical")]:
+                                  ("medical", "Marie", "medical"),
+                                  ("admin_intl", "Jean", "administratif"),
+                                  ("securite", "Rose", "securite")]:
             u, _ = Utilisateur.objects.get_or_create(
                 username=nom, defaults={"first_name": prenom, "role": role})
             u.set_password(MDP)
@@ -18,4 +20,6 @@ class Command(BaseCommand):
         for cours, note in [("Bases de données", 15), ("Réseaux", 12.5), ("Sécurité", 16)]:
             Note.objects.get_or_create(etudiant=comptes["etudiant"], cours=cours,
                                        defaults={"note": note})
-        self.stdout.write(f"Comptes : etudiant, scolarite, medical (mot de passe : {MDP})")
+        Consentement.objects.update_or_create(etudiant=comptes["etudiant"],
+            finalite="MOBILITY_FILE", defaults={"actif": True})
+        self.stdout.write(f"Comptes : etudiant, scolarite, medical, admin_intl, securite (mot de passe : {MDP})")

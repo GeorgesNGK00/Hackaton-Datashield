@@ -1,8 +1,11 @@
+from datetime import timedelta
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from .models import JournalAcces, Note, Utilisateur
-from .policy import autorise
+from .models import Alerte, Consentement, JournalAcces, Note, Utilisateur
+from .policy import FINALITES, decider
 
 
 @login_required
@@ -10,20 +13,29 @@ def accueil(request):
     u = request.user
     if u.role == "etudiant":
         historique = JournalAcces.objects.filter(etudiant=u).select_related("agent").order_by("-id")
-        return render(request, "etudiant.html", {"historique": historique})
+        return render(request, "etudiant.html", {
+            "historique": historique, "consentements": Consentement.objects.filter(etudiant=u)})
+    if u.role == "securite":
+        return render(request, "securite.html", {
+            "journal": JournalAcces.objects.select_related("agent", "etudiant").order_by("-id")[:100],
+            "alertes": Alerte.objects.select_related("agent").order_by("-id")})
 
     etudiants = Utilisateur.objects.filter(role="etudiant")
-    contexte = {"etudiants": etudiants}
+    contexte = {"etudiants": etudiants, "finalites": FINALITES}
     if request.method == "POST":
         choix = request.POST.get("etudiant", "")
-        finalite = request.POST.get("finalite", "").strip()[:200]
-        if not choix.isdigit() or not finalite:
-            contexte["erreur"] = "Choisissez un étudiant et saisissez la finalité."
+        finalite = request.POST.get("finalite", "")
+        if not choix.isdigit() or finalite not in FINALITES:
+            contexte["erreur"] = "Choisissez un étudiant et une finalité."
         else:
             etudiant = get_object_or_404(etudiants, pk=choix)
-            ok = autorise(u.role, "notes")
-            JournalAcces.ajouter(agent=u, etudiant=etudiant, categorie="notes",
-                                 finalite=finalite, autorise=ok)
+            consentement = Consentement.objects.filter(
+                etudiant=etudiant, finalite=finalite, actif=True).exists()
+            ok, motif = decider(u.role, "notes", finalite, consentement)
+            JournalAcces.ajouter(agent=u, etudiant=etudiant, categorie="notes", finalite=finalite,
+                                 autorise=ok, motif=motif, ip=request.META.get("REMOTE_ADDR", ""))
+            if not ok:
+                signaler(u)
             contexte.update(consulte=etudiant, ok=ok)
             if ok:  # les notes ne sont lues qu'après autorisation
                 contexte["notes"] = Note.objects.filter(etudiant=etudiant)
@@ -33,5 +45,24 @@ def accueil(request):
 @login_required
 @require_POST
 def verifier(request):
+    if request.user.role != "securite":
+        raise PermissionDenied
     anomalie = JournalAcces.premiere_anomalie()
     return render(request, "integrite.html", {"anomalie": anomalie})
+
+
+def signaler(agent):
+    """Alerte à partir de 3 refus en 10 minutes, une seule par fenêtre."""
+    depuis = timezone.now() - timedelta(minutes=10)
+    refus = JournalAcces.objects.filter(agent=agent, autorise=False, date__gte=depuis).count()
+    if refus >= 3 and not Alerte.objects.filter(agent=agent, date__gte=depuis).exists():
+        Alerte.objects.create(agent=agent)
+
+
+@login_required
+@require_POST
+def revoquer(request, pk):
+    c = get_object_or_404(Consentement, pk=pk, etudiant=request.user)
+    c.actif = False
+    c.save()
+    return redirect("/")

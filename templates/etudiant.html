@@ -4,4 +4,8 @@
 <td>{{ l.agent.first_name }} ({{ l.agent.get_role_display }})</td><td>{{ l.categorie }}</td><td>{{ l.finalite }}</td>
 <td>{% if l.autorise %}Autorisé{% else %}Refusé{% endif %}</td></tr>
 {% empty %}<tr><td colspan="5">Aucun accès pour le moment.</td></tr>{% endfor %}</table>
-<form method="post" action="/verifier/">{% csrf_token %}<p><button>Vérifier l’intégrité</button></p></form>{% endblock %}
+<h2>Mes autorisations</h2>
+{% for c in consentements %}<form method="post" action="/revoquer/{{ c.id }}/">{% csrf_token %}
+Partage des notes pour le dossier de mobilité : {% if c.actif %}actif <button>Révoquer</button>{% else %}révoqué{% endif %}</form>{% endfor %}
+<p>Relevé de notes par la scolarité : imposé par le règlement, non révocable.</p>
+{% endblock %}

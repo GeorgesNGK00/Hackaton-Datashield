@@ -7,4 +7,5 @@ urlpatterns = [
     path("connexion/", auth.LoginView.as_view(template_name="connexion.html")),
     path("deconnexion/", auth.LogoutView.as_view()),
     path("verifier/", views.verifier),
+    path("revoquer/<int:pk>/", views.revoquer),
 ]

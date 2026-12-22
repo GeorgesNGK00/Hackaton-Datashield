@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import connection, models, transaction
 from django.utils import timezone
+from . import chiffrement
 
 
 class Utilisateur(AbstractUser):
@@ -86,10 +87,20 @@ def forcer(pk, **champs):
 
 
 class DossierMedical(models.Model):
-    """Données fictives, en clair tant que EF-C (chiffrement) n'est pas fait."""
+    """Données fictives, chiffrées en base (EF-C1)."""
     etudiant = models.OneToOneField(Utilisateur, on_delete=models.PROTECT)
-    groupe_sanguin = models.CharField(max_length=3)
-    allergies = models.CharField(max_length=200)
+    dek_chiffree = models.BinaryField()
+    donnees = models.BinaryField()
+
+    def _contexte(self):
+        # Lie le chiffré à son étudiant : un bloc déplacé devient illisible.
+        return f"dossier:{self.etudiant_id}".encode()
+
+    def sceller(self, **champs):
+        self.dek_chiffree, self.donnees = chiffrement.sceller(champs, self._contexte())
+
+    def lire(self):
+        return chiffrement.ouvrir(self.dek_chiffree, self.donnees, self._contexte())
 
 
 class AccesUrgence(models.Model):

@@ -6,3 +6,4 @@ Comptes : `etudiant`, `scolarite`, `medical`, `admin_intl`, `securite` (mot de p
 Tests : `python manage.py test core` ; état détaillé : `COMPTE_RENDU.md` ; reprise par une IA : `PROMPT_IA.md`
 Après mise à jour : supprimer l’ancienne `db.sqlite3`, puis `migrate` et `demo`.
 Accès d’urgence : compte `medical`, formulaire en bas de page. Les clés `journal.cle` et `django.cle` sont créées au lancement et restent hors de Git.
+Chiffrement : faire `pip install -r requirements.txt`. La clé maîtresse vient de `DATASHIELD_KEK` (64 caractères hexadécimaux) ; sinon `kek.cle` est créé localement. Perdre cette clé rend les dossiers illisibles.

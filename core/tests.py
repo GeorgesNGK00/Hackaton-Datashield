@@ -4,7 +4,9 @@ from django.core.management import call_command
 from django.db import DatabaseError, transaction
 from django.test import TestCase
 from django.utils import timezone
-from .models import AccesUrgence, Alerte, Consentement, JournalAcces, Notification, Utilisateur, forcer
+from unittest.mock import patch
+from cryptography.exceptions import InvalidTag
+from .models import DossierMedical, AccesUrgence, Alerte, Consentement, JournalAcces, Notification, Utilisateur, forcer
 
 
 class Scenarios(TestCase):
@@ -100,3 +102,22 @@ class Scenarios(TestCase):
         self.client.post(url, {"avis": "conteste"})
         self.client.post(url, {"avis": "valide"})
         self.assertEqual(AccesUrgence.objects.get().avis, "conteste")
+
+    def test_EF_C1_chiffre_en_base(self):
+        f = DossierMedical.objects.get()
+        self.assertNotIn("Pénicilline".encode(), bytes(f.donnees))
+        avant = bytes(f.donnees)
+        f.sceller(**f.lire())
+        self.assertNotEqual(avant, bytes(f.donnees))
+        f.etudiant_id += 1
+        with self.assertRaises(InvalidTag):
+            f.lire()
+
+    def test_EF_C2_pas_de_dechiffrement_sans_autorisation(self):
+        with patch.object(DossierMedical, "lire") as lire:
+            self.urgence("scolarite")
+            lire.assert_not_called()
+
+    def test_EF_C5_mauvaise_kek(self):
+        with self.settings(KEK=bytes(32)), self.assertRaises(InvalidTag):
+            DossierMedical.objects.get().lire()

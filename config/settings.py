@@ -1,3 +1,4 @@
+import os
 import secrets
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,6 +11,16 @@ _secret = BASE_DIR / "django.cle"
 if not _secret.exists():
     _secret.write_text(secrets.token_hex(32))
 SECRET_KEY = _secret.read_text().strip()
+# KEK : variable d'environnement ; à défaut (démo), fichier local hors Git.
+_kek = os.environ.get("DATASHIELD_KEK")
+if not _kek:
+    _f = BASE_DIR / "kek.cle"
+    if not _f.exists():
+        _f.write_text(secrets.token_hex(32))
+    _kek = _f.read_text().strip()
+KEK = bytes.fromhex(_kek)
+if len(KEK) != 32:
+    raise ValueError("DATASHIELD_KEK : 64 caractères hexadécimaux attendus")
 DEBUG = True  # démo locale uniquement
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes",

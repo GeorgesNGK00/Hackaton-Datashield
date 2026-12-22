@@ -9,4 +9,5 @@ Avant : supprimer `db.sqlite3`, puis `migrate`, `demo`, `runserver`. Mot de pass
 6. `securite` : alerte, journal, Vérifier l’intégrité.
 7. Terminal : `python manage.py falsifier` (retire la protection, comme un administrateur), puis vérifier : anomalie.
 Urgence (avant l’étape 7) : `medical` saisit un motif et ouvre le dossier ; `etudiant` voit la notification ; `securite` valide ou conteste.
+Chiffrement : `python manage.py shell -c "from core.models import DossierMedical as D; print(bytes(D.objects.get().donnees).hex())"` montre que la base ne contient que du chiffré.
 8. Limites : voir `COMPTE_RENDU.md`.

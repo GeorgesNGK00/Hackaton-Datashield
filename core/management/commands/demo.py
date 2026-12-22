@@ -20,8 +20,10 @@ class Command(BaseCommand):
         for cours, note in [("Bases de données", 15), ("Réseaux", 12.5), ("Sécurité", 16)]:
             Note.objects.get_or_create(etudiant=comptes["etudiant"], cours=cours,
                                        defaults={"note": note})
-        DossierMedical.objects.get_or_create(etudiant=comptes["etudiant"],
-            defaults={"groupe_sanguin": "O+", "allergies": "Pénicilline (fictif)"})
+        if not DossierMedical.objects.filter(etudiant=comptes["etudiant"]).exists():
+            fiche = DossierMedical(etudiant=comptes["etudiant"])
+            fiche.sceller(groupe_sanguin="O+", allergies="Pénicilline (fictif)")
+            fiche.save()
         Consentement.objects.update_or_create(etudiant=comptes["etudiant"],
             finalite="MOBILITY_FILE", defaults={"actif": True})
         self.stdout.write(f"Comptes : etudiant, scolarite, medical, admin_intl, securite (mot de passe : {MDP})")

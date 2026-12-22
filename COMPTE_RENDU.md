@@ -9,6 +9,8 @@
 
 Format du journal inchangé. Pour EF-B5, le motif saisi est dans le champ `finalite` (donc signé) et une autorisation porte le motif `EMERGENCY_ACCESS`.
 
+5. EF-C1, C2, C5 (sans rotation) : dossier médical fictif chiffré en AES-256-GCM par enveloppe, KEK hors base (`DATASHIELD_KEK` ou `kek.cle`). 14 tests réussis.
+
 ## Écart d’architecture à assumer
 Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django et SQLite, en un seul bloc : pas de passerelle ni d’UniSys séparé. À dire au jury, ou à faire évoluer par décision de l’équipe.
 
@@ -20,7 +22,7 @@ Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django
 | Scénario 4 | Couvert (délai de 5 s non mesuré) |
 | Scénario 5 | Manque : cloisonnement, HMAC des requêtes, nonce |
 | Authentification | Partiel : connexion Django ; ni JWT, ni verrouillage, ni inscription |
-| Chiffrement AES-256-GCM, pseudonymes (EF-C) | Manque |
+| Chiffrement AES-256-GCM (EF-C) | Partiel : dossier médical chiffré (C1, C2, C5 sans rotation) |
 | Accès d’urgence (EF-B5) | Fait et testé (notifications dans l’application seulement) |
 | Notifications (EF-E4) | Partiel : accès d’urgence seulement |
 | Infos personnelles (EF-E1) | Manque |
@@ -29,4 +31,4 @@ Le cahier prévoit Spring Boot, React, PostgreSQL, Docker. Le code est en Django
 
 ## Limites
 La suppression des dernières lignes par un administrateur de la base n’est pas détectée. Les triggers peuvent être retirés par lui. `DEBUG=True` et clé de démo : usage local uniquement.
-Le dossier médical fictif est en clair (voir EF-C). La table des accès d’urgence (dont l’avis de revue) n’est pas signée. Deux écritures simultanées au journal ne sont ni protégées explicitement ni testées. L’ancienne clé de démo Django reste dans l’historique Git.
+Manquent : rotation de la KEK, pseudonymisation (EF-C3), filtrage par champ (EF-C4). Les notes et les motifs restent en clair. La table des accès d’urgence (dont l’avis de revue) n’est pas signée. Deux écritures simultanées au journal ne sont ni protégées explicitement ni testées. L’ancienne clé de démo Django reste dans l’historique Git.

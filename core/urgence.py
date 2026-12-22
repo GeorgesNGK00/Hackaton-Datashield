@@ -1,5 +1,6 @@
 """EF-B5 : accès exceptionnel (bris de glace)."""
 from datetime import timedelta
+from cryptography.exceptions import InvalidTag
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -55,9 +56,15 @@ def dossier(request, pk):
                 "EMERGENCY_ACCESS" if ok else "EMERGENCY_EXPIRED")
     if not ok:
         return render(request, "urgence.html", {"erreur": "Accès expiré."}, status=403)
-    return render(request, "urgence.html", {
-        "acces": acces,
-        "dossier": DossierMedical.objects.filter(etudiant=acces.etudiant).first()})
+    # EF-C2 : déchiffrement seulement ici, après autorisation, en mémoire.
+    fiche = DossierMedical.objects.filter(etudiant=acces.etudiant).first()
+    try:
+        clair = fiche.lire() if fiche else None
+    except InvalidTag:
+        return render(request, "urgence.html",
+                      {"erreur": "Dossier illisible : clé incorrecte ou données altérées."},
+                      status=500)
+    return render(request, "urgence.html", {"acces": acces, "dossier": clair})
 
 
 @login_required
